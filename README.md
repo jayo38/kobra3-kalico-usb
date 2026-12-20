@@ -4,6 +4,9 @@ Notes and scripts to run **Debian + Kalico + Moonraker + Mainsail** from a USB s
 
 > Maybe this was already known, I just didn't find it written down. Corrections welcome. / Quizá ya se sabía; yo no lo vi escrito. [Leer en español](README.es.md)
 
+## Why this is different
+This is **real, free Kalico** (a Klipper fork) on the Kobra 3's own hardware: the stock board and MCUs, nothing added. Not GoKlipper, not a port, not a bridge or tunnel to the stock firmware. Host and MCU firmware are Kalico, built from its upstream release, with a normal Debian, Moonraker and Mainsail, and you update them like on any Raspberry Pi, CB1 or Manta setup. It just reuses the original hardware. Pull the stick and the printer is stock again. I haven't seen another setup that does this, which is why I'm sharing it.
+
 ## Requirements
 - A Kobra 3 with **[Rinkhals](https://github.com/jbatonnet/Rinkhals) installed** (this is mandatory: it gives root SSH and the stock-side hooks I build on; nothing of its code is copied here).
 - A good-quality USB stick or SSD (>= 16 GB), an ST-Link (recovery), and a second Linux machine (ideally aarch64) to build the Debian rootfs and firmware.

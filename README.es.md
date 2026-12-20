@@ -4,6 +4,9 @@ Notas y scripts para arrancar **Debian + Kalico + Moonraker + Mainsail** desde u
 
 > Puede que ya se supiera; yo no lo vi escrito. Correcciones bienvenidas. [English](README.md)
 
+## Qué tiene de distinto
+Es **Kalico (fork de Klipper) real y libre** en el hardware propio de la Kobra 3: la placa y los MCU de serie, sin añadir nada. No es GoKlipper, ni un port, ni un puente o túnel hacia el firmware stock. Host y firmware de los MCU son Kalico, compilados de su versión oficial, con Debian, Moonraker y Mainsail normales, y se actualizan como en cualquier Raspberry Pi, CB1 o Manta. Solo aprovecha el hardware original. Quitas el pendrive y vuelve a ser stock. No he visto otro montaje que haga esto, y por eso lo comparto.
+
 ## Requisitos
 - Una Kobra 3 con **[Rinkhals](https://github.com/jbatonnet/Rinkhals) instalado** (obligatorio: da SSH root y los ganchos del lado stock sobre los que me apoyo; aquí no se copia nada de su código).
 - Pendrive o SSD de calidad (>= 16 GB), un ST-Link (recuperación) y otra máquina Linux (mejor aarch64) para construir el rootfs de Debian y los firmware.
