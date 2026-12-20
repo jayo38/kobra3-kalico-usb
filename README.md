@@ -4,8 +4,12 @@ Notes and scripts to run **Debian + Kalico + Moonraker + Mainsail** from a USB s
 
 > Maybe this was already known, I just didn't find it written down. Corrections welcome. / Quizá ya se sabía; yo no lo vi escrito. [Leer en español](README.es.md)
 
+## Requirements
+- A Kobra 3 with **[Rinkhals](https://github.com/jbatonnet/Rinkhals) installed** (this is mandatory: it gives root SSH and the stock-side hooks I build on; nothing of its code is copied here).
+- A good-quality USB stick or SSD (>= 16 GB), an ST-Link (recovery), and a second Linux machine (ideally aarch64) to build the Debian rootfs and firmware.
+
 ## What it achieves
-- Stick in: Kalico + Moonraker + Mainsail + GuppyScreen (my fork GuppyV) + Happy Hare + Tailscale + Spoolman, all at once, ~92 of 212 MB RAM.
+- Stick in: Kalico + Moonraker + Mainsail + GuppyScreen (my fork [GuppyV](https://github.com/jayo38/GuppyV), GPLv3) + Happy Hare + Tailscale + Spoolman, all at once, ~92 of 212 MB RAM.
 - Stick out: stock firmware. MCU firmware switches by itself (Katapult + `mcu_auto.sh`).
 - Power-loss recovery with plain G-code macros.
 
@@ -13,6 +17,18 @@ Notes and scripts to run **Debian + Kalico + Moonraker + Mainsail** from a USB s
 - It is **not an installer**. It is documentation and my own scripts, adapted to my printer; read before running anything.
 - It does not include or redistribute anything from Anycubic (no firmware, dumps, `.swu`, bootloader). The docs explain how to dump them from your own printer.
 - Power-loss recovery is not tested with a real power cut yet. The stock OTA of the MCUs does not apply once Katapult is installed (see docs).
+
+## How to set it up today (manual, no one-liner yet)
+There is **no installer or `curl | sh` yet**: that comes after my exams. Today it is manual; this is the real order. Read each doc first.
+1. Install Rinkhals (follow its own guide) and check `ssh root@<PRINTER_IP>` works (add `-o HostKeyAlgorithms=+ssh-rsa`).
+2. **Dump your own MCU flash over SWD** (board and toolhead) and keep it private ([doc 4](docs/04-mcu-recovery.md), [doc 2](docs/02-mcu-and-katapult.md)).
+3. Build a Debian trixie armhf rootfs on the stick (ext4, label `debian`, small journal) with Kalico, Moonraker, Mainsail, lighttpd, dropbear, `python3-numpy`. Use [GuppyV](https://github.com/jayo38/GuppyV) for the screen.
+4. Copy `scripts/` to `/useremain/pk/`, write `main.sh` (not published yet, see [doc 1](docs/01-boot-from-usb.md)) and add the hook in `start.sh`.
+5. Put Katapult + Kalico on the MCUs, toolhead first ([doc 2](docs/02-mcu-and-katapult.md)); use `patches/` for safe flashing.
+6. Use `config/` as a starting point (`printer_kalico.example.cfg` is my reference config).
+7. Reboot with the stick in. Stick out = stock again.
+
+**Planned (after exams):** an installer that does steps 3-5 with a couple of copy-paste `curl` commands over the Rinkhals SSH. **Known gap:** Katapult must be fixed/ported to fit the stock layout so stock OTA works again; and note that in "stock" mode the MCUs run the Kobra-S1 Klipper-fork MCU firmware (not Anycubic's own build).
 
 ## Risk
 You can **brick an MCU** (board or toolhead). Have an ST-Link and read [MCU recovery](docs/04-mcu-recovery.md) first. Never flash without being able to cut power. No warranty.
