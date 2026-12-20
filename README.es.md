@@ -31,7 +31,7 @@ Notas y scripts para arrancar **Debian + Kalico + Moonraker + Mainsail** desde u
 **Previsto (tras exámenes):** un instalador que haga los pasos 3-5 con un par de `curl` copiar-pegar por el SSH de Rinkhals. **Falta:** arreglar/portar Katapult para respetar el mapa stock y que el OTA oficial vuelva a funcionar; y en modo "stock" los MCU llevan el firmware del fork Kobra-S1 de Klipper (no el propio de Anycubic).
 
 ## Estado y sinceridad
-Es un **trabajo en curso, no un producto pulido**: funciona en mi impresora, pero es tosco, manual y en la tuya fallará en algún sitio. Estoy en exámenes; espero mejorarlo (instalador, arreglo de Katapult) en **2-3 meses**, cuando tenga tiempo. Quien quiera puede mejorarlo: avísame (issue/PR) y yo también usaré tu versión.
+Es un **trabajo en curso, no un producto pulido**: funciona en mi impresora, pero es tosco, manual y en la tuya fallará en algún sitio. Estoy en exámenes; espero mejorarlo (instalador, arreglo de Katapult) en **unos 2 meses**, cuando tenga tiempo, y seguiré actualizándolo entonces. Quien quiera puede mejorarlo: avísame (issue/PR) y yo también usaré tu versión.
 
 ## Idea más simple (medio probada, no hecha)
 El bootloader stock de los MCU ya acepta firmware por OTA (APP2 -> APP1 en 0x08008000). En teoría se podría compilar Kalico (y el fork compatible con stock) enlazados a 0x8000 y enviarlos con una herramienta OTA, **sin instalar Katapult**, conservando el bootloader stock y el OTA oficial. Lo que sí probé: instalar Katapult por el OTA stock con un deployer. Lo que no: correr Kalico en 0x8000 y cambiar de modo solo por OTA. Solo información y herramientas; lo que hagas con tu impresora es cosa tuya.
