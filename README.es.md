@@ -33,6 +33,9 @@ Notas y scripts para arrancar **Debian + Kalico + Moonraker + Mainsail** desde u
 ## Estado y sinceridad
 Es un **trabajo en curso, no un producto pulido**: funciona en mi impresora, pero es tosco, manual y en la tuya fallará en algún sitio. Estoy en exámenes; espero mejorarlo (instalador, arreglo de Katapult) en **2-3 meses**, cuando tenga tiempo. Quien quiera puede mejorarlo: avísame (issue/PR) y yo también usaré tu versión.
 
+## Idea más simple (medio probada, no hecha)
+El bootloader stock de los MCU ya acepta firmware por OTA (APP2 -> APP1 en 0x08008000). En teoría se podría compilar Kalico (y el fork compatible con stock) enlazados a 0x8000 y enviarlos con una herramienta OTA, **sin instalar Katapult**, conservando el bootloader stock y el OTA oficial. Lo que sí probé: instalar Katapult por el OTA stock con un deployer. Lo que no: correr Kalico en 0x8000 y cambiar de modo solo por OTA. Solo información y herramientas; lo que hagas con tu impresora es cosa tuya.
+
 ## Riesgo
 Puedes **dejar un MCU muerto** (placa o cabezal). Ten un ST-Link y lee antes la [recuperación de MCU](docs/es/04-recuperar-mcu.md). Nunca flashees sin poder cortar la corriente. Sin garantía.
 
