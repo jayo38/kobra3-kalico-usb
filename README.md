@@ -23,12 +23,15 @@ There is **no installer or `curl | sh` yet**: that comes after my exams. Today i
 1. Install Rinkhals (follow its own guide) and check `ssh root@<PRINTER_IP>` works (add `-o HostKeyAlgorithms=+ssh-rsa`).
 2. **Dump your own MCU flash over SWD** (board and toolhead) and keep it private ([doc 4](docs/04-mcu-recovery.md), [doc 2](docs/02-mcu-and-katapult.md)).
 3. Build a Debian trixie armhf rootfs on the stick (ext4, label `debian`, small journal) with Kalico, Moonraker, Mainsail, lighttpd, dropbear, `python3-numpy`. Use [GuppyV](https://github.com/jayo38/GuppyV) for the screen.
-4. Copy `scripts/` to `/useremain/pk/`, write `main.sh` (not published yet, see [doc 1](docs/01-boot-from-usb.md)) and add the hook in `start.sh`.
+4. Copy `scripts/` to `/useremain/pk/`, adapt `main.sh` (included, see [doc 1](docs/01-boot-from-usb.md)) and add the hook in `start.sh`.
 5. Put Katapult + Kalico on the MCUs, toolhead first ([doc 2](docs/02-mcu-and-katapult.md)); use `patches/` for safe flashing.
 6. Use `config/` as a starting point (`printer_kalico.example.cfg` is my reference config).
 7. Reboot with the stick in. Stick out = stock again.
 
 **Planned (after exams):** an installer that does steps 3-5 with a couple of copy-paste `curl` commands over the Rinkhals SSH. **Known gap:** Katapult must be fixed/ported to fit the stock layout so stock OTA works again; and note that in "stock" mode the MCUs run the Kobra-S1 Klipper-fork MCU firmware (not Anycubic's own build).
+
+## Status and honesty
+This is a **work in progress, not a polished product**: it works on my printer, but it is rough, manual and will break in places on yours. I'm in exams season; I expect to improve it (installer, Katapult fix) in **2-3 months** when I have time. Anyone is welcome to improve it: please tell me (issue/PR), I'll gladly use your version too.
 
 ## Risk
 You can **brick an MCU** (board or toolhead). Have an ST-Link and read [MCU recovery](docs/04-mcu-recovery.md) first. Never flash without being able to cut power. No warranty.

@@ -6,7 +6,7 @@ Board: RV1106G (Cortex-A7, 1 core, 212 MB RAM, kernel 5.10, busybox, no swap, no
 - Hook in `/userdata/app/gk/start.sh` (after `killall adbd`), original saved first:
   `[ ! -f /useremain/pk/disable ] && [ -x /useremain/pk/boot.sh ] && /useremain/pk/boot.sh && exit 0`
 - `scripts/boot.sh`: waits up to 15 s for `/dev/sda1`, mounts it, checks Klipper and `sh -n main.sh`; if anything fails it `exit 1` and stock boots. A 240 s watchdog (wifi IP + Moonraker + SSH :22) creates `/useremain/pk/disable` and reboots into stock if the custom system did not come up.
-- `main.sh` (yours to write, lives in `/useremain/pk/`): set clock, kill stock processes, bind mounts, start Kalico, Moonraker, lighttpd, dropbear, wifi (`insmod /oem/usr/ko/{cfg80211,RTL8723DS}.ko` + wpa_supplicant + udhcpc), GuppyScreen.
+- `scripts/main.sh` (my copy, to adapt; lives in `/useremain/pk/`; GuppyV launch line unverified): set clock, kill stock processes, bind mounts, start Kalico, Moonraker, lighttpd, dropbear, wifi (`insmod /oem/usr/ko/{cfg80211,RTL8723DS}.ko` + wpa_supplicant + udhcpc), GuppyScreen.
 - `unset LD_LIBRARY_PATH` first: stock exports its own libs and breaks `curl` inside the chroot.
 
 ## Modes

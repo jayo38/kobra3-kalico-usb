@@ -23,12 +23,15 @@ Notas y scripts para arrancar **Debian + Kalico + Moonraker + Mainsail** desde u
 1. Instala Rinkhals (con su guía) y comprueba `ssh root@<PRINTER_IP>` (añade `-o HostKeyAlgorithms=+ssh-rsa`).
 2. **Vuelca por SWD el flash de tus MCU** (placa y cabezal) y guárdalo en privado ([doc 4](docs/es/04-recuperar-mcu.md), [doc 2](docs/es/02-mcu-y-katapult.md)).
 3. Crea en el pendrive un rootfs Debian trixie armhf (ext4, etiqueta `debian`, journal pequeño) con Kalico, Moonraker, Mainsail, lighttpd, dropbear, `python3-numpy`. Pantalla: [GuppyV](https://github.com/jayo38/GuppyV).
-4. Copia `scripts/` a `/useremain/pk/`, escribe `main.sh` (aún no publicado, ver [doc 1](docs/es/01-arranque-pendrive.md)) y añade el gancho en `start.sh`.
+4. Copia `scripts/` a `/useremain/pk/`, adapta `main.sh` (incluido, ver [doc 1](docs/es/01-arranque-pendrive.md)) y añade el gancho en `start.sh`.
 5. Pon Katapult + Kalico en los MCU, primero el cabezal ([doc 2](docs/es/02-mcu-y-katapult.md)); usa `patches/` para flashear seguro.
 6. Usa `config/` como base (`printer_kalico.example.cfg` es mi config de referencia).
 7. Reinicia con el pendrive. Sin pendrive = stock otra vez.
 
 **Previsto (tras exámenes):** un instalador que haga los pasos 3-5 con un par de `curl` copiar-pegar por el SSH de Rinkhals. **Falta:** arreglar/portar Katapult para respetar el mapa stock y que el OTA oficial vuelva a funcionar; y en modo "stock" los MCU llevan el firmware del fork Kobra-S1 de Klipper (no el propio de Anycubic).
+
+## Estado y sinceridad
+Es un **trabajo en curso, no un producto pulido**: funciona en mi impresora, pero es tosco, manual y en la tuya fallará en algún sitio. Estoy en exámenes; espero mejorarlo (instalador, arreglo de Katapult) en **2-3 meses**, cuando tenga tiempo. Quien quiera puede mejorarlo: avísame (issue/PR) y yo también usaré tu versión.
 
 ## Riesgo
 Puedes **dejar un MCU muerto** (placa o cabezal). Ten un ST-Link y lee antes la [recuperación de MCU](docs/es/04-recuperar-mcu.md). Nunca flashees sin poder cortar la corriente. Sin garantía.
