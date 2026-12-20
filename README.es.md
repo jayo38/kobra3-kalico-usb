@@ -28,13 +28,16 @@ Notas y scripts para arrancar **Debian + Kalico + Moonraker + Mainsail** desde u
 6. Usa `config/` como base (`printer_kalico.example.cfg` es mi config de referencia).
 7. Reinicia con el pendrive. Sin pendrive = stock otra vez.
 
-**Previsto (tras exámenes):** un instalador que haga los pasos 3-5 con un par de `curl` copiar-pegar por el SSH de Rinkhals. **Falta:** la vía Katapult rompe el OTA oficial (la vía solo-OTA de Kobra-S1, arriba, lo evita); y en modo "stock" los MCU llevan el firmware del fork Kobra-S1 de Klipper (no el propio de Anycubic).
+**Previsto (tras exámenes):** un instalador que haga los pasos 3-5 con un par de `curl` copiar-pegar por el SSH de Rinkhals. **Falta:** la opción A (Katapult) rompe el OTA oficial; la B lo evita; y en modo "stock" los MCU llevan el firmware del fork Kobra-S1 de Klipper (no el propio de Anycubic).
 
 ## Estado y sinceridad
 Es un **trabajo en curso, no un producto pulido**: funciona en mi impresora, pero es tosco, manual y en la tuya fallará en algún sitio. Estoy en exámenes; espero mejorarlo (instalador, arreglo de Katapult) en **unos 2 meses**, cuando tenga tiempo, y seguiré actualizándolo entonces. Quien quiera puede mejorarlo: avísame (issue/PR) y yo también usaré tu versión.
 
-## Camino recomendado para el firmware de los MCU (no es mío)
-El **proyecto Kobra-S1** ([Kobra-S1/klipper-kobra-s1](https://github.com/Kobra-S1/klipper-kobra-s1/blob/Kobra-S1-Dev/), rama `Kobra-S1-Dev`) ya compila firmware Klipper para los MCU enlazado a 0x8000 y lo envía por OTA, **sin Katapult**, conservando el bootloader stock y el OTA oficial. Su autor confirma que también funciona en la K3. Gran parte de lo que hice se apoya en su trabajo (el firmware de los MCU y el método OTA, y la config del fork). Lo mío es poner Kalico en un pendrive, el cambio de modo pendrive/stock, las notas de recuperación y los documentos. Aún no he comprobado si su build cubre mi Kalico + cambio con pendrive. Solo información y herramientas; lo que hagas con tu impresora es cosa tuya.
+## Dos formas de llevar el firmware de los MCU
+- **Opción A, Katapult (la que hice y probé):** Katapult como bootloader, firmware en 0x2000, cambio por flasheo serie. A mí me funciona, pero sustituye el camino OTA del bootloader stock, así que el OTA oficial de los MCU deja de aplicarse.
+- **Opción B, solo OTA (no es mía, no la he usado):** el **proyecto Kobra-S1** ([Kobra-S1/klipper-kobra-s1](https://github.com/Kobra-S1/klipper-kobra-s1/blob/Kobra-S1-Dev/), rama `Kobra-S1-Dev`) compila firmware Klipper enlazado a 0x8000 y lo envía por OTA, **sin Katapult**, conservando el bootloader y el OTA stock. Su autor dice que también va en la K3. Yo sabía que se podía y mi montaje usa su repo (firmware y config del fork), pero no entendí bien cómo usar su vía, así que fui con Katapult. Si la sigues, probablemente sea la opción más limpia. No he comprobado si cubre mi Kalico + cambio con pendrive.
+
+Gran parte de lo mío se apoya en su trabajo. Lo mío: Kalico en un pendrive, el cambio de modo pendrive/stock, las notas de recuperación y los documentos. Solo información y herramientas; lo que hagas con tu impresora es cosa tuya.
 
 ## Riesgo
 Puedes **dejar un MCU muerto** (placa o cabezal). Ten un ST-Link y lee antes la [recuperación de MCU](docs/es/04-recuperar-mcu.md). Nunca flashees sin poder cortar la corriente. Sin garantía.

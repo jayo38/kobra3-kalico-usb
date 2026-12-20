@@ -9,4 +9,4 @@
 "Anycubic" and "Kobra" are trademarks of their owners; this project is unofficial and not affiliated. No Anycubic code, firmware or binaries are included.
 - `config/printer_kalico.example.cfg` derives from the printer config of the Kobra-S1 Klipper fork (third-party; check that project for its license). If its author objects, I'll remove it.
 - **Rinkhals is required** to use this (root SSH on stock).
-- **Kobra-S1 project** ([Kobra-S1/klipper-kobra-s1](https://github.com/Kobra-S1/klipper-kobra-s1/blob/Kobra-S1-Dev/)): its Klipper MCU build linked at 0x8000 with OTA (works on the K3) is the recommended MCU route and a big part of the idea I built on. My contribution is running Kalico from a USB stick, reversible.
+- **Kobra-S1 project** ([Kobra-S1/klipper-kobra-s1](https://github.com/Kobra-S1/klipper-kobra-s1/blob/Kobra-S1-Dev/)): its Klipper MCU build linked at 0x8000 with OTA (works on the K3) is option B for the MCU firmware (I used their repo but went with Katapult, option A, as I didn't fully understand their route) and a big part of the idea I built on. My contribution is running Kalico from a USB stick, reversible.

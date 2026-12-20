@@ -28,13 +28,16 @@ There is **no installer or `curl | sh` yet**: that comes after my exams. Today i
 6. Use `config/` as a starting point (`printer_kalico.example.cfg` is my reference config).
 7. Reboot with the stick in. Stick out = stock again.
 
-**Planned (after exams):** an installer that does steps 3-5 with a couple of copy-paste `curl` commands over the Rinkhals SSH. **Known gap:** the Katapult route breaks the stock OTA (the Kobra-S1 OTA-only route above avoids that); and note that in "stock" mode the MCUs run the Kobra-S1 Klipper-fork MCU firmware (not Anycubic's own build).
+**Planned (after exams):** an installer that does steps 3-5 with a couple of copy-paste `curl` commands over the Rinkhals SSH. **Known gap:** option A (Katapult) breaks the stock OTA; option B avoids that; and note that in "stock" mode the MCUs run the Kobra-S1 Klipper-fork MCU firmware (not Anycubic's own build).
 
 ## Status and honesty
 This is a **work in progress, not a polished product**: it works on my printer, but it is rough, manual and will break in places on yours. I'm in exams season; I expect to improve it (installer, Katapult fix) in **about 2 months** when I have time; I'll keep updating it then. Anyone is welcome to improve it: please tell me (issue/PR), I'll gladly use your version too.
 
-## Recommended way for the MCU firmware (not mine)
-The **Kobra-S1 project** ([Kobra-S1/klipper-kobra-s1](https://github.com/Kobra-S1/klipper-kobra-s1/blob/Kobra-S1-Dev/), branch `Kobra-S1-Dev`) already builds Klipper MCU firmware linked at 0x8000 and sends it by OTA, **without Katapult**, keeping the stock bootloader and the official OTA. Its author confirms it also works on the K3. Much of what I did builds on that work (the MCU firmware and OTA approach, and the fork config). What is mine is putting Kalico on a USB stick, the stick/stock mode switch, the recovery notes and the docs. I have not yet checked whether their build covers my Kalico + stick switching. Information and tools only; what you do with your printer is your call.
+## Two ways to handle the MCU firmware
+- **Option A, Katapult (what I did and tested):** Katapult as bootloader, firmware at 0x2000, switching by serial flashing. It works for me, but it replaces the stock bootloader's OTA path, so the official MCU OTA no longer applies.
+- **Option B, OTA only (not mine, I have not used it):** the **Kobra-S1 project** ([Kobra-S1/klipper-kobra-s1](https://github.com/Kobra-S1/klipper-kobra-s1/blob/Kobra-S1-Dev/), branch `Kobra-S1-Dev`) builds Klipper MCU firmware linked at 0x8000 and sends it by OTA, **without Katapult**, keeping the stock bootloader and OTA. Its author says it also works on the K3. I knew it was possible, and my setup uses their repo (firmware and fork config), but I didn't fully understand how to use their route, so I went with Katapult. If you can follow it, it is probably the cleaner option. I haven't checked whether it covers my Kalico + stick switching.
+
+Much of what I did builds on their work. What is mine: Kalico on a USB stick, the stick/stock mode switch, the recovery notes and the docs. Information and tools only; what you do with your printer is your call.
 
 ## Risk
 You can **brick an MCU** (board or toolhead). Have an ST-Link and read [MCU recovery](docs/04-mcu-recovery.md) first. Never flash without being able to cut power. No warranty.
