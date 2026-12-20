@@ -1,0 +1,97 @@
+#!/bin/bash
+# supervisorctl FALSO para Moonraker (provider: supervisord_cli) en el Debian de la Kobra3.
+# No hay systemd ni supervisord: main.sh lanza todo a mano. Este script imita
+# "status / start / stop / restart <servicio>" para que Mainsail muestre y reinicie servicios.
+# Instalado en /usr/local/bin/supervisorctl (enlace en /usr/bin) dentro del Debian.
+# Servicios: klipper (Kalico+Happy Hare), moonraker, guppyv, lighttpd, tailscale, spoolfwd.
+# Ojo: Moonraker da 6 s a "status". Solo bash interno (sin cat/tr/forks), si no tarda 12 s.
+
+declare -A CMD
+scan() {  # rellena CMD[pid]="cmdline sin NULs" (y para guppy, el nombre del proceso)
+  local p c n
+  CMD=()
+  for p in /proc/[0-9]*; do
+    n=${p#/proc/}
+    { c=$(<$p/cmdline); } 2>/dev/null || continue
+    [ -n "$c" ] || continue
+    case "$c" in *bash-c*|*sh-c*|*supervisorctl*) continue;; esac
+    CMD[$n]=$c
+  done
+}
+pat() {
+  case "$1" in
+    klipper)   echo "klippy/klippy.py";;
+    moonraker) echo "moonraker/moonraker.py";;
+    lighttpd)  echo "lighttpd-f";;
+    guppyv)    echo "./guppyscreen";;
+    tailscale) echo "tailscaled--tun";;
+    spoolfwd)  echo "ts_forward.py";;
+    *) return 1;;
+  esac
+}
+pids() { local k; for k in "${!CMD[@]}"; do case "${CMD[$k]}" in *"$(pat $1)"*) echo $k;; esac; done; }
+start_svc() {
+  case "$1" in
+    klipper)   (cd /root/kalico && setsid nohup /root/kalico-env/bin/python3 klippy/klippy.py -a /tmp/unix_uds1 -l /root/printer_data/logs/klippy.log /root/printer_data/config/printer_kalico.cfg >/dev/null 2>&1 &);;
+    moonraker) setsid nohup /root/moonraker-env/bin/python3 /root/moonraker/moonraker/moonraker.py -d /root/printer_data >/dev/null 2>&1 &;;
+    lighttpd)  lighttpd -f /root/lighttpd.conf;;
+    guppyv)    /etc/init.d/S90guppyscreen start >/dev/null 2>&1;;
+    tailscale) (cd /root/tailscale && GOMEMLIMIT=45MiB GOGC=40 setsid nohup ./tailscaled --tun=userspace-networking --socks5-server=127.0.0.1:1055 --statedir=/root/tailscale/state --socket=/root/tailscale/tailscaled.sock >/root/tailscale/tailscaled.log 2>&1 &);;
+    spoolfwd)  setsid nohup python3 /root/ts_forward.py >/dev/null 2>&1 &;;
+  esac
+}
+stop_svc() {
+  case "$1" in
+    guppyv) /etc/init.d/S90guppyscreen stop >/dev/null 2>&1;;
+    *) scan; local p; for p in $(pids $1); do kill $p 2>/dev/null; done
+       sleep 1; scan; for p in $(pids $1); do kill -9 $p 2>/dev/null; done;;
+  esac
+}
+status_one() {
+  local n=$1 p st secs
+  p=$(pids $n | head -1)
+  if [ -n "$p" ]; then
+    read -r -a F < /proc/$p/stat; st=${F[21]}; read -r up _ < /proc/uptime
+    secs=$(( ${up%.*} - st/100 ))
+    printf "%-20s RUNNING   pid %s, uptime %d:%02d:%02d\n" $n $p $((secs/3600)) $((secs%3600/60)) $((secs%60))
+    return 0
+  fi
+  printf "%-20s STOPPED   Not started\n" $n; return 3
+}
+
+cmd=$1; shift
+case "$cmd" in start|stop|restart) rm -f /tmp/.svcstat.*;; esac
+[ "$1" = "-c" ] && shift 2
+SVCS="klipper moonraker guppyv lighttpd tailscale spoolfwd"
+case "$cmd" in
+  status)
+    # Moonraker pregunta cada ~2 s y no se puede cambiar: responder desde la copia (<2 min y pids vivos); si no, el escaneo gasta ~20% de CPU
+    A="$*"; C="/tmp/.svcstat.${A// /_}"; read -r now _ < /proc/uptime; now=${now%.*}
+    if [ -f "$C" ]; then
+      read -r ts rc0 < "$C"; ok=1
+      if [ $((now-ts)) -lt 120 ]; then
+        # copia valida si no ha caducado (2 min) y todos los pids guardados siguen vivos (solo builtins, casi gratis)
+        while read -r l; do
+          case "$l" in *"RUNNING   pid "*) p=${l#*pid }; p=${p%%,*}; [ -d /proc/$p ] || ok=0;; esac
+        done < <(tail -n +2 "$C")
+        [ $ok = 1 ] && { tail -n +2 "$C"; exit $rc0; }
+      fi
+    fi
+    scan; rc=0; out=""
+    for n in ${@:-$SVCS}; do pat $n >/dev/null || { out+="$n: ERROR (no such process)"$'\n'; rc=2; continue; }; l=$(status_one $n); [ $? = 3 ] && rc=3; out+="$l"$'\n'; done
+    printf "%s %s\n%s" $now $rc "$out" > "$C"; printf "%s" "$out"; exit $rc;;
+  start|stop|restart)
+    for n in $@; do
+      pat $n >/dev/null || { echo "$n: ERROR (no such process)"; exit 2; }
+      case "$cmd" in
+        start)   scan; if [ -n "$(pids $n)" ]; then echo "$n: ya estaba en marcha"; continue; fi; start_svc $n;;
+        stop)    stop_svc $n;;
+        restart) if [ $n = moonraker ]; then
+                   # Moonraker se reinicia a si mismo: separado y con retraso para que responda antes
+                   setsid nohup bash -c "sleep 2; $0 stop moonraker; $0 start moonraker" >/dev/null 2>&1 &
+                 else stop_svc $n; start_svc $n; fi;;
+      esac
+      echo "$n: ${cmd}ed"
+    done; rm -f /tmp/.svcstat.*;;
+  *) echo "uso: supervisorctl status|start|stop|restart <servicio>"; exit 2;;
+esac

@@ -1,0 +1,16 @@
+# 5. Lessons learned
+- **Katapult + COMPLETE = jump without check.** See doc 2. Use the patch.
+- Speaking Klipper protocol (identify) to a waiting Katapult mutes it until reset: ask Katapult first.
+- Tests that "failed" were gklib stealing the serial port.
+- A half-written app leaves old bootloader remnants after 0x2000: Katapult jumps into garbage → only SWD.
+- `mcu_auto` with hung MCUs blocked wifi >5 min in stock mode: limit retries.
+- Clock starts at 1970 → HTTPS and some apps break. Fake hwclock (saved time +300 s) + `ntpclient -s -h pool.ntp.org`.
+- ext4 journal too big on the stick = 44 s mount; shrink to 16 MB (11 s).
+- Without the stock UI there is no `wlan0`: load the modules and start wpa_supplicant by hand.
+- `pip` without `--no-build-isolation` compiles Cython for hours; `/tmp` is tmpfs (RAM) → OOM. Set `TMPDIR` to the stick, stop services, or install from a bigger machine.
+- I/O on the stick while printing gives "Timer too close". Don't install while printing.
+- The console cuts lines > ~1000 chars; write files in short pieces.
+- Reading `/proc/PID/cmdline` of a process in state D hangs the console.
+- No swap/zram possible with the stock kernel. Tailscale (userspace) uses ~35 MB: stop it during `SHAPER_CALIBRATE` (`config/ram_guard.cfg`).
+- Mainsail needs semver `X.Y.Z` tags for zip apps (v15.1 shows UNKNOWN, v15.1.0 works).
+- A 2 s poll of a fake `supervisorctl` scanning `/proc` ate 20 % CPU: cache its output.

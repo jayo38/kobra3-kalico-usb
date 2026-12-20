@@ -1,0 +1,15 @@
+# 5. Lecciones aprendidas
+- Katapult salta a la app tras `COMPLETE` sin comprobarla (doc 2): usa el parche.
+- Hablar protocolo Klipper a un Katapult que espera lo deja mudo hasta reiniciar: pregunta primero a Katapult.
+- Pruebas que "fallaban" = gklib robando el puerto serie.
+- App a medias deja restos del bootloader viejo desde 0x2000: Katapult salta a basura → solo SWD.
+- `mcu_auto` con MCU colgados bloqueaba la wifi >5 min en stock: limita reintentos.
+- Reloj en 1970 rompe HTTPS: hora guardada +300 s + `ntpclient -s -h pool.ntp.org`.
+- Journal ext4 grande = montaje de 44 s; redúcelo a 16 MB (11 s).
+- Sin la UI stock no hay `wlan0`: carga módulos y wpa_supplicant a mano.
+- `pip` sin `--no-build-isolation` compila Cython horas; `/tmp` es RAM → OOM. `TMPDIR` en el pendrive, para servicios, o instala desde otra máquina.
+- I/O en el pendrive imprimiendo da "Timer too close".
+- La consola corta líneas de >~1000 caracteres; leer `/proc/PID/cmdline` de un proceso en D la cuelga.
+- Sin swap/zram con el kernel stock. Tailscale (userspace) ~35 MB: páralo en `SHAPER_CALIBRATE` (`config/ram_guard.cfg`).
+- Mainsail exige tags `X.Y.Z` en apps zip (v15.1 sale UNKNOWN).
+- Un `supervisorctl` falso consultado cada 2 s escaneando `/proc` gastaba 20 % de CPU: usa caché.

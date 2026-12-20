@@ -1,0 +1,14 @@
+# Spoolman en el server (your server). Guardar como docker-compose.yml y lanzar: docker compose up -d
+# Web de Spoolman: http://<SERVER_TAILSCALE_IP>:7912  (por Tailscale)
+services:
+  spoolman:
+    image: ghcr.io/donkie/spoolman:latest
+    container_name: spoolman
+    restart: unless-stopped
+    volumes:
+      - ./data:/home/app/.local/share/spoolman   # base de datos (SQLite)
+    ports:
+      - "7912:8000"
+    environment:
+      - TZ=Europe/Madrid
+      - SPOOLMAN_DEBUG_MODE=FALSE

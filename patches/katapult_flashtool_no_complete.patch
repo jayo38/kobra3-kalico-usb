@@ -1,0 +1,20 @@
+--- a/scripts/flashtool.py
++++ b/scripts/flashtool.py
+@@ -846,7 +846,7 @@
+             # always attempt to send the complete command. If
+             # there is an error it will exit the bootloader
+             # unless comms were broken
+-            if self.is_flash_req:
++            if self.is_flash_req and not os.environ.get("KATAPULT_NO_COMPLETE"):
+                 await flasher.finish()
+ 
+     def close(self):
+@@ -1081,7 +1081,7 @@
+             # always attempt to send the complete command. If
+             # there is an error it will exit the bootloader
+             # unless comms were broken
+-            if self.is_flash_req:
++            if self.is_flash_req and not os.environ.get("KATAPULT_NO_COMPLETE"):
+                 await flasher.finish()
+ 
+     def close(self):

@@ -1,0 +1,10 @@
+backups/
+*.tar
+*.tar.gz
+*.img
+*.bin
+*.swu
+*.zip
+*.key
+*.pem
+contraseña*
